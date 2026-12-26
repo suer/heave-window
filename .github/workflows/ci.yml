@@ -40,6 +40,20 @@ jobs:
         run: |
           swift format lint --parallel --recursive --strict $(find . -maxdepth 1 -type d -name 'HeaveWindow*' ! -name '*.xcodeproj')
 
+  package-resolved:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Dependabot updates only HeaveWindowDependencies, but xcodebuild reads the one in xcodeproj
+      - name: Check that both Package.resolved files have the same pins
+        run: |
+          jq -S '.pins | sort_by(.identity)' HeaveWindowDependencies/Package.resolved > "$RUNNER_TEMP/dependencies.json"
+          jq -S '.pins | sort_by(.identity)' HeaveWindow.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved > "$RUNNER_TEMP/xcodeproj.json"
+          diff -u "$RUNNER_TEMP/dependencies.json" "$RUNNER_TEMP/xcodeproj.json"
+
   test:
     needs: [swiftlint, swiftformat]
     runs-on: macos-26
