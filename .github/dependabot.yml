@@ -2,6 +2,8 @@ version: 2
 updates:
   - package-ecosystem: "github-actions"
     directory: "/"
+    cooldown:
+      default-days: 3
     schedule:
       interval: "weekly"
       day: "friday"
@@ -9,6 +11,8 @@ updates:
 
   - package-ecosystem: "swift"
     directory: "/HeaveWindowDependencies"
+    cooldown:
+      default-days: 3
     schedule:
       interval: "weekly"
       day: "friday"
